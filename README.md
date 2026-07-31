@@ -1,96 +1,148 @@
-# Filters
+# AR Portal Filters 🌀✨
 
-Es un proyecto de realidad aumentada que genera un portal interactivo en el video de la cámara utilizando el seguimiento de manos en tiempo real. A través de un gesto natural, el usuario puede alternar entre 8 filtros visuales distintos que se renderizan en vivo dentro del portal.
+An interactive Real-Time Augmented Reality (AR) Portal application that tracks hands via webcam to render dynamic visual filters in mid-air.
+
+> **👤 Original Project by**: [mishu006](https://github.com/mishu006)  
+> **🛠️ Fixed, Modernized & Upgraded by**: [baraamallah](https://github.com/baraamallah)  
+> 
+> Upgraded to the latest **MediaPipe Tasks API** (`HandLandmarker`), resolving legacy `mp.solutions` deprecation errors, adding Python 3.13 compatibility, custom gesture controls, dynamic filter sizing, multi-level sensitivity adjustment, and an interactive settings menu.
 
 ---
 
-## Características
+## 🌟 Key Features
 
-- Seguimiento de manos en tiempo real mediante MediaPipe Hands.
-- Portal en perspectiva construido dinámicamente a partir de las puntas de índice y pulgar de ambas manos.
-- Ocho filtros visuales aplicados exclusivamente dentro del área del portal.
-- Cambio de filtro mediante gesto: acercar las manos activa la transición al siguiente filtro de la secuencia.
-- Sistema de histéresis para evitar cambios accidentales por temblores o imprecisión del tracking.
+- **⚡ High-Sensitivity Hand Detection**: Powered by MediaPipe Tasks `HandLandmarker` API with optimized detection thresholds (`0.3`) for fast, responsive tracking even in low light or at long distances.
+- **🌀 Dual-Hand AR Portal**: Pinch your thumb and index fingers on both hands to form a dynamic 4-corner AR portal.
+- **✋ Single-Hand Filter Mode**: Raise just one hand to automatically anchor a scaled filter box to your hand.
+- **🎨 8 Real-Time Visual Filters**:
+  - `filtro_grid`: Cyberpunk neon grid overlay.
+  - `filtro_1`: Segmented luminosity duotone.
+  - `filtro_2`: Classic black & white halftone dot matrix.
+  - `filtro_3`: RGB channel-shift chromatic aberration.
+  - `filtro_5`: Thermal camera simulation (Jet colormap).
+  - `filtro_6`: Vintage sepia with vignette and film noise.
+  - `filtro_blanco`: Frosted glass blur effect.
+  - `filtro_rosa`: Pink/magenta duotone halftone.
+- **🤌 Multi-Gesture Filter Switching**:
+  - **Single-Hand Pinch**: Pinch index & thumb tips on *either hand* to change filters.
+  - **Two-Hand Clap**: Bring both hands close together to cycle filters.
+- **🎚️ 5-Level Adjustable Sensitivity**: Tune gesture responsiveness from `1-Low` to `5-Ultra`.
+- **🔍 Dynamic Filter Sizing**: Dynamically shrink (`0.4x`) or enlarge (`4.0x`) the filter size in real time.
+- **⚙️ On-Screen Interactive Settings Menu**: Press `S` to toggle a live HUD menu to manage all gesture toggles, skeleton drawing, and visual settings.
 
-## Filtros incluidos
+---
 
-| Filtro | Descripción |
-|--------|-------------|
-| `filtro_grid` | Superposición de cuadrícula sobre la imagen original |
-| `filtro_1` | Duotono segmentado por umbrales de luminosidad |
-| `filtro_2` | Trama de puntos (halftone) en blanco y negro |
-| `filtro_3` | Aberración cromática con separación de canales RGB |
-| `filtro_5` | Simulación de cámara térmica mediante colormap |
-| `filtro_6` | Estilo vintage sepia con viñeteado y grano |
-| `filtro_blanco` | Efecto de vidrio esmerilado sobre la imagen |
-| `filtro_rosa` | Halftone en duotono rosa-magenta |
+## 🎮 Controls & Shortcuts Cheat Sheet
 
-## Instalación
+| Key / Gesture | Action |
+| :--- | :--- |
+| **Pinch Finger** (Index + Thumb) | Cycle to the next filter (Gesture) |
+| **Bring Hands Close** (Clap) | Cycle to the next filter (Gesture) |
+| **`N`** or **`Space`** | Cycle to the next filter (Keyboard) |
+| **`S`** | Open / Close the On-Screen Settings & Help Panel |
+| **`G`** | Master Toggle: Turn **ALL** Gestures ON or OFF |
+| **`P`** | Toggle **Single-Hand Pinch Gesture** ON / OFF |
+| **`C`** | Toggle **Two-Hand Clap Gesture** ON / OFF |
+| **`L`** | Toggle **Hand Skeleton Landmarks** Drawing ON / OFF |
+| **`1`** – **`5`** or **`[`** / **`]`** | Set Gesture Sensitivity (`1-Low`, `2-Med`, `3-High`, `4-V.High`, `5-Ultra`) |
+| **`+`** / **`-`** | Enlarge (`+`) or Shrink (`-`) the Filter Size |
+| **`F`** | Toggle Full-Screen Camera View |
+| **`Q`** or **`ESC`** | Quit Application |
 
-Clonar el repositorio:
+---
 
+## 🛠️ Major Fixes & Enhancements Made
+
+1. **Fixed Legacy MediaPipe Deprecation (`AttributeError: module 'mediapipe' has no attribute 'solutions'`)**:
+   - Replaced removed `mp.solutions.hands` with `mp.tasks.vision.HandLandmarker` using `hand_landmarker.task`.
+2. **Python 3.13 Windows `ctypes` Compatibility Fix**:
+   - Added automatic Windows C-bindings patch for `ctypes.cdll.msvcrt.free` on Python 3.13+.
+3. **100% Reliable 2-Hand Sorting**:
+   - Replaced unreliable `handedness` classification loops with horizontal X-coordinate sorting, guaranteeing correct `left_hand` and `right_hand` assignment.
+4. **OpenCV Full-Screen Attribute Fix**:
+   - Fixed `AttributeError: module 'cv2' has no attribute 'WNDPROP_FULLSCREEN'` by using standard `cv2.WND_PROP_FULLSCREEN`.
+5. **Interactive UI / HUD**:
+   - Added live visual feedback banners (`"GESTURE DETECTED! FILTER CHANGED"`), hand count indicators, size counters, and an interactive settings menu overlay (`S`).
+
+---
+
+## 🚀 Quick Start & Installation
+
+### 1. Clone the repository
 ```bash
 git clone https://github.com/mishu006/Filters.git
 cd Filters
 ```
 
-Crear un entorno virtual:
-
+### 2. Set up a virtual environment (Recommended)
 ```bash
 python -m venv venv
 ```
 
-Activarlo:
+Activate it:
+- **Windows (PowerShell)**:
+  ```powershell
+  .\venv\Scripts\Activate.ps1
+  ```
+- **macOS / Linux**:
+  ```bash
+  source venv/bin/activate
+  ```
 
-```bash
-venv\Scripts\activate      # Windows
-source venv/bin/activate   # macOS / Linux
-```
-
-Instalar las dependencias:
-
+### 3. Install dependencies
 ```bash
 pip install -r requirements.txt
 ```
 
-## Uso
-
-```bash
+### 4. Run the app
+```powershell
 python main.py
 ```
 
-Con la cámara activa, levanta ambas manos con el índice y el pulgar extendidos: el portal se genera automáticamente entre ellas. Acércalas para "cerrarlas" y avanzar al siguiente filtro de la lista. Presiona **`q`** con la ventana activa para finalizar la ejecución.
+---
 
-## Estructura del proyecto
+## 📁 Project Structure
 
 ```
 Filters/
-├── main.py            Punto de entrada: bucle de captura y ciclo de filtros
-├── hand_tracking.py    Detección de dedos extendidos a partir de los landmarks
-├── geometry.py          Geometría del portal y detección del gesto de cierre
-├── filters.py            Definición de los ocho filtros disponibles
-├── requirements.txt
-└── README.md
+├── main.py                # Main entry point: capture loop, gesture handlers & UI HUD
+├── hand_tracking.py       # HandTracker class using MediaPipe Tasks HandLandmarker
+├── geometry.py            # AR Portal polygon calculations & gesture detectors
+├── filters.py             # Definition of 8 custom OpenCV filters
+├── hand_landmarker.task   # MediaPipe HandLandmarker TFLite model file
+├── requirements.txt       # Project dependencies (opencv-python, mediapipe, numpy)
+└── README.md              # Documentation & credits
 ```
 
-## Extender el proyecto
+---
 
-Para agregar un nuevo filtro, basta con definir una función en `filters.py` que reciba un recorte en formato BGR (`numpy.ndarray`) y devuelva un recorte del mismo tamaño:
+## 🎨 Adding New Filters
+
+To create your own custom filter, add a function in `filters.py` that takes a BGR image crop (`np.ndarray`) and returns a modified crop of the same shape:
 
 ```python
-def filtro_nuevo(roi: np.ndarray) -> np.ndarray:
+def filtro_custom(roi: np.ndarray) -> np.ndarray:
+    # Your image processing logic here (e.g. cv2.applyColorMap, blurring, tinting)
     return roi
 ```
 
-Después, incorpórala a la lista `FILTROS` al final del archivo. El ciclo de filtros se ajusta automáticamente a la cantidad de elementos que contenga esa lista.
+Then append your new filter function to the `FILTROS` list at the bottom of `filters.py`. The application will automatically include it in the gesture rotation cycle!
 
-## Stack técnico
+---
 
-- Python 3.10
-- OpenCV
-- MediaPipe
-- NumPy
+## 💻 Tech Stack
 
-## Licencia
+- **Language**: Python 3.10 – 3.13
+- **Computer Vision**: OpenCV (`opencv-python`)
+- **ML Hand Tracking**: MediaPipe Tasks (`mediapipe>=0.10.20`)
+- **Array Math**: NumPy
 
-Este proyecto se distribuye bajo licencia MIT.
+---
+
+## 📄 License
+
+This project is licensed under the [MIT License](LICENSE).
+
+---
+
+**Original Project by [mishu006](https://github.com/mishu006) — Fixed & Upgraded by [baraamallah](https://github.com/baraamallah)**
