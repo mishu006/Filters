@@ -44,7 +44,12 @@ def paint_filter_in_polygon(frame, polygon_pts, filtro_func):
     mask_roi = mask[y : y + bh, x : x + bw]
 
     roi = frame[y : y + bh, x : x + bw]
-    filtered_roi = filtro_func(roi)
+    filtered_roi = filtro_func(roi, **{
+        'p1': polygon_pts[0] - np.array([x, y]),
+        'p2': polygon_pts[1] - np.array([x, y]),
+        'p3': polygon_pts[2] - np.array([x, y]),
+        'p4': polygon_pts[3] - np.array([x, y]),
+    })
 
     mask_3ch = cv2.cvtColor(mask_roi, cv2.COLOR_GRAY2BGR).astype(np.float32) / 255.0
     blended = (filtered_roi * mask_3ch + roi * (1 - mask_3ch)).astype(np.uint8)

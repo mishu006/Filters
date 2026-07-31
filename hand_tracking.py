@@ -8,17 +8,23 @@ RING_TIP, RING_MCP = 16, 13
 PINKY_TIP, PINKY_MCP = 20, 17
 
 
-def _dist(lm, i, j, w, h):
-    a = np.array([lm[i].x * w, lm[i].y * h])
-    b = np.array([lm[j].x * w, lm[j].y * h])
+def get_point(landmarks, idx, w, h):
+    """landmarks: a list of NormalizedLandmark for a single hand
+    (result.hand_landmarks[i] from the Tasks API), not the old
+    hand_landmarks.landmark object."""
+    lm = landmarks[idx]
+    return (lm.x * w, lm.y * h)
+
+
+def _dist(landmarks, i, j, w, h):
+    a = np.array(get_point(landmarks, i, w, h))
+    b = np.array(get_point(landmarks, j, w, h))
     return np.linalg.norm(a - b)
 
 
-def get_extended_fingers(hand_landmarks, w, h):
-    lm = hand_landmarks.landmark
-
+def get_extended_fingers(landmarks, w, h):
     def is_extended(tip, mcp):
-        return _dist(lm, tip, WRIST, w, h) > _dist(lm, mcp, WRIST, w, h) * 1.3
+        return _dist(landmarks, tip, WRIST, w, h) > _dist(landmarks, mcp, WRIST, w, h) * 1.3
 
     return {
         "thumb": is_extended(THUMB_TIP, THUMB_MCP),

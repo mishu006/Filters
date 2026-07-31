@@ -2,7 +2,7 @@ import cv2
 import numpy as np
 
 
-def filtro_1(roi: np.ndarray) -> np.ndarray:
+def filtro_1(roi: np.ndarray, **kwargs) -> np.ndarray:
     gray = cv2.cvtColor(roi, cv2.COLOR_BGR2GRAY)
     out = np.zeros_like(roi)
     out[gray < 60] = (15, 8, 10)
@@ -12,7 +12,7 @@ def filtro_1(roi: np.ndarray) -> np.ndarray:
     return out
 
 
-def filtro_2(roi: np.ndarray) -> np.ndarray:
+def filtro_2(roi: np.ndarray, **kwargs) -> np.ndarray:
     gray = cv2.cvtColor(roi, cv2.COLOR_BGR2GRAY)
     h, w = gray.shape
     cell = 6
@@ -27,7 +27,7 @@ def filtro_2(roi: np.ndarray) -> np.ndarray:
     return out
 
 
-def filtro_3(roi: np.ndarray) -> np.ndarray:
+def filtro_3(roi: np.ndarray, **kwargs) -> np.ndarray:
     shift = 6
     b, g, r = cv2.split(roi)
     r_shift = np.roll(r, -shift, axis=1)
@@ -37,12 +37,12 @@ def filtro_3(roi: np.ndarray) -> np.ndarray:
     return out
 
 
-def filtro_5(roi: np.ndarray) -> np.ndarray:
+def filtro_5(roi: np.ndarray, **kwargs) -> np.ndarray:
     gray = cv2.cvtColor(roi, cv2.COLOR_BGR2GRAY)
     return cv2.applyColorMap(gray, cv2.COLORMAP_JET)
 
 
-def filtro_6(roi: np.ndarray) -> np.ndarray:
+def filtro_6(roi: np.ndarray, **kwargs) -> np.ndarray:
     h, w = roi.shape[:2]
     sepia_kernel = np.array(
         [
@@ -66,14 +66,14 @@ def filtro_6(roi: np.ndarray) -> np.ndarray:
     return out
 
 
-def filtro_blanco(roi: np.ndarray) -> np.ndarray:
+def filtro_blanco(roi: np.ndarray, **kwargs) -> np.ndarray:
     blurred = cv2.GaussianBlur(roi, (35, 35), 0)
     white = np.full_like(roi, 255)
     out = cv2.addWeighted(blurred, 0.55, white, 0.45, 0)
     return out
 
 
-def filtro_rosa(roi: np.ndarray) -> np.ndarray:
+def filtro_rosa(roi: np.ndarray, **kwargs) -> np.ndarray:
     gray = cv2.cvtColor(roi, cv2.COLOR_BGR2GRAY)
     h, w = gray.shape
     cell = 5
@@ -89,7 +89,7 @@ def filtro_rosa(roi: np.ndarray) -> np.ndarray:
     return out
 
 
-def filtro_grid(roi: np.ndarray) -> np.ndarray:
+def filtro_grid(roi: np.ndarray, **kwargs) -> np.ndarray:
     out = roi.copy()
     h, w = out.shape[:2]
     step = 22
@@ -104,14 +104,57 @@ def filtro_grid(roi: np.ndarray) -> np.ndarray:
     out = cv2.addWeighted(overlay, 0.75, out, 0.25, 0)
     return out
 
+def filtro_edges(roi, **kwargs):
+    # Edge detection filter
+    gray = cv2.cvtColor(roi, cv2.COLOR_BGR2GRAY)
+    edges = cv2.Canny(gray, 10, 200)
+    # Convert single-channel edges back to 3-channel BGR
+    return cv2.cvtColor(edges, cv2.COLOR_GRAY2BGR)
+
+def filtro_portal_masked(roi, **kwargs):
+    h, w = roi.shape[:2]
+    mask = np.zeros((h, w), dtype=np.uint8)
+    pts = np.array([kwargs.get('p1'), kwargs.get('p2'), kwargs.get('p3'), kwargs.get('p4')], dtype=np.int32)
+
+    # Draw solid white quad inside the portal boundary
+    cv2.fillConvexPoly(mask, pts, 255)
+
+    # Generate effect (e.g., thermal/HSV color shift)
+    hsv = cv2.cvtColor(roi, cv2.COLOR_BGR2HSV)
+    hsv[:, :, 0] = (hsv[:, :, 0] + 90) % 180  # Shift hue
+    effect = cv2.cvtColor(hsv, cv2.COLOR_HSV2BGR)
+
+    # Blend original ROI and effect using mask
+    output = np.where(mask[:, :, None] == 255, effect, roi)
+    return output
+
+def filtro_pixelate(roi, **kwargs):
+    pixel_size = kwargs.get('pixel_size', 20)
+    h, w = roi.shape[:2]
+    if h == 0 or w == 0:
+        return roi
+
+    # Downscale and upscale to create pixelated effect
+    small = cv2.resize(roi, (max(1, w // pixel_size), max(1, h // pixel_size)), interpolation=cv2.INTER_LINEAR)
+    pixelated = cv2.resize(small, (w, h), interpolation=cv2.INTER_NEAREST)
+    return pixelated
+
+
+
+
+# FILTROS = [
+#     filtro_grid,
+#     filtro_1,
+#     filtro_2,
+#     filtro_3,
+#     filtro_5,
+#     filtro_6,
+#     filtro_blanco,
+#     filtro_rosa,
+# ]
 
 FILTROS = [
-    filtro_grid,
-    filtro_1,
-    filtro_2,
-    filtro_3,
-    filtro_5,
-    filtro_6,
-    filtro_blanco,
-    filtro_rosa,
+    filtro_edges,
+    filtro_portal_masked,
+    filtro_pixelate
 ]
