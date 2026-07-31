@@ -29,7 +29,7 @@ class ClosingGestureDetector:
         return triggered
 
 
-def paint_filter_in_polygon(frame, polygon_pts, filtro_func):
+def paint_filter_in_polygon(frame, polygon_pts, filtro_func, intensity):
     h, w = frame.shape[:2]
 
     x, y, bw, bh = cv2.boundingRect(polygon_pts)
@@ -49,6 +49,7 @@ def paint_filter_in_polygon(frame, polygon_pts, filtro_func):
         'p2': polygon_pts[1] - np.array([x, y]),
         'p3': polygon_pts[2] - np.array([x, y]),
         'p4': polygon_pts[3] - np.array([x, y]),
+        'intensity': intensity
     })
 
     mask_3ch = cv2.cvtColor(mask_roi, cv2.COLOR_GRAY2BGR).astype(np.float32) / 255.0
@@ -57,10 +58,12 @@ def paint_filter_in_polygon(frame, polygon_pts, filtro_func):
     return frame
 
 
-def render_portal(frame, p1, p2, p3, p4, filtro_func):
+def render_portal(frame, p1, p2, p3, p4, filtro_func, intensity=50):
     full_polygon = np.array([p1, p3, p4, p2], dtype=np.int32)
 
-    paint_filter_in_polygon(frame, full_polygon, filtro_func)
+    intensity = intensity / 100.0
+
+    paint_filter_in_polygon(frame, full_polygon, filtro_func, intensity=intensity)
 
     cv2.polylines(frame, [full_polygon], isClosed=True, color=(255, 255, 255), thickness=1)
     return frame
