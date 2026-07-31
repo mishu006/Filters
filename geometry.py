@@ -10,14 +10,22 @@ def portal_width(p1, p2, p3, p4):
 
 class ClosingGestureDetector:
 
-    def __init__(self, close_ratio=0.16, open_ratio=0.30):
-        self.close_ratio = close_ratio
-        self.open_ratio = open_ratio
+    def __init__(self, close_ratio=0.18, open_ratio=0.32):
+        self.base_close_ratio = close_ratio
+        self.base_open_ratio = open_ratio
+        self.sensitivity_multiplier = 1.0
         self.is_closed = False
 
+    def set_sensitivity(self, level):
+        # Level 1 (low sensitivity) to 5 (ultra sensitivity)
+        multipliers = {1: 0.6, 2: 0.8, 3: 1.0, 4: 1.3, 5: 1.6}
+        self.sensitivity_multiplier = multipliers.get(level, 1.0)
+
     def update(self, width, frame_w):
-        close_threshold = self.close_ratio * frame_w
-        open_threshold = self.open_ratio * frame_w
+        effective_close = self.base_close_ratio * self.sensitivity_multiplier
+        effective_open = self.base_open_ratio * self.sensitivity_multiplier
+        close_threshold = effective_close * frame_w
+        open_threshold = effective_open * frame_w
 
         triggered = False
         if not self.is_closed and width < close_threshold:
@@ -25,6 +33,33 @@ class ClosingGestureDetector:
             triggered = True
         elif self.is_closed and width > open_threshold:
             self.is_closed = False
+
+        return triggered
+
+
+class PinchGestureDetector:
+
+    def __init__(self, base_threshold=0.065):
+        self.base_threshold = base_threshold
+        self.sensitivity_multiplier = 1.0
+        self.is_pinched = False
+
+    def set_sensitivity(self, level):
+        multipliers = {1: 0.6, 2: 0.8, 3: 1.0, 4: 1.3, 5: 1.6}
+        self.sensitivity_multiplier = multipliers.get(level, 1.0)
+
+    def update(self, hand_landmarks):
+        t_tip = hand_landmarks[4]  # THUMB_TIP
+        i_tip = hand_landmarks[8]  # INDEX_TIP
+        dist = np.hypot(t_tip.x - i_tip.x, t_tip.y - i_tip.y)
+
+        effective_threshold = self.base_threshold * self.sensitivity_multiplier
+        triggered = False
+        if not self.is_pinched and dist < effective_threshold:
+            self.is_pinched = True
+            triggered = True
+        elif self.is_pinched and dist > effective_threshold * 1.7:
+            self.is_pinched = False
 
         return triggered
 
@@ -52,10 +87,14 @@ def paint_filter_in_polygon(frame, polygon_pts, filtro_func):
     return frame
 
 
-def render_portal(frame, p1, p2, p3, p4, filtro_func):
-    full_polygon = np.array([p1, p3, p4, p2], dtype=np.int32)
+def render_portal(frame, p1, p2, p3, p4, filtro_func, scale_factor=1.0):
+    pts = np.array([p1, p3, p4, p2], dtype=np.float32)
+    if scale_factor != 1.0:
+        center = np.mean(pts, axis=0)
+        pts = center + (pts - center) * scale_factor
+    full_polygon = pts.astype(np.int32)
 
     paint_filter_in_polygon(frame, full_polygon, filtro_func)
 
-    cv2.polylines(frame, [full_polygon], isClosed=True, color=(255, 255, 255), thickness=1)
+    cv2.polylines(frame, [full_polygon], isClosed=True, color=(255, 255, 255), thickness=2)
     return frame
