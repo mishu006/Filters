@@ -1,3 +1,4 @@
+import os
 import cv2
 import time
 
@@ -9,12 +10,13 @@ from hand_tracking import INDEX_TIP, THUMB_TIP
 from geometry import render_portal, portal_width, ClosingGestureDetector
 from filters import FILTROS
 
+MODEL_PATH = os.path.join(os.path.dirname(__file__), "models", "hand_landmarker.task")
+print(MODEL_PATH)
 
 def main():
     # Initialize HandLandmarker using the new Tasks API
-    model_path = "/Users/kiarash/Documents/Programming/Projects/Python-Projects/vr-hand-filters/Filters/models/hand_landmarker.task"
 
-    base_options = python.BaseOptions(model_asset_path=model_path)
+    base_options = python.BaseOptions(model_asset_path=MODEL_PATH)
     options = vision.HandLandmarkerOptions(
         base_options=base_options,
         running_mode=vision.RunningMode.VIDEO,
