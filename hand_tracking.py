@@ -15,7 +15,9 @@ def _dist(lm, i, j, w, h):
 
 
 def get_extended_fingers(hand_landmarks, w, h):
-    lm = hand_landmarks.landmark
+    # hand_landmarks is a plain list of NormalizedLandmark (Tasks API), not a
+    # container with a `.landmark` attribute like the old solutions API.
+    lm = hand_landmarks
 
     def is_extended(tip, mcp):
         return _dist(lm, tip, WRIST, w, h) > _dist(lm, mcp, WRIST, w, h) * 1.3
