@@ -2,6 +2,10 @@ __pycache__/
 *.py[cod]
 
 venv/
+.venv/
+
+# Modelo de MediaPipe (se descarga automaticamente)
+models/
 
 .env
 .env.*
